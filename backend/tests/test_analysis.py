@@ -77,6 +77,18 @@ class TestAnalyzeBrakingZones:
         result = analysis.analyze_braking_zones(telemetry_data)
         assert result == []
 
+    def test_analyze_braking_zones_handles_small_samples(self):
+        """Test that very small braking samples do not crash KMeans."""
+        telemetry_data = [
+            {"speed": 240, "rpm": 9500, "brake": 95},
+            {"speed": 120, "rpm": 7200, "brake": 40},
+        ]
+
+        result = analysis.analyze_braking_zones(telemetry_data)
+
+        assert len(result) == 1
+        assert result[0]["brake"] == 95
+
 
 class TestCalculateIdealLine:
     """Tests for calculate_ideal_line function"""

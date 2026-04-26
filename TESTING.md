@@ -57,15 +57,31 @@ Average Brake Pressure in identified zones: ~100 (Should be near 100)
 VERDICT: Model is functional and correctly identifies heavy braking.
 ```
 
+## Exploratory Data Analysis (EDA)
+
+Run the EDA script to see summary statistics of the telemetry data:
+```bash
+cd backend
+python eda.py
+```
+
+Expected output:
+- Session info (Location, Country, etc.)
+- Telemetry summary (Speed, RPM, Throttle, Brake)
+- Gear usage breakdown
+- Performance highlights (Max speed, Braking zones count)
+- Track bounds (Meters)
+
+
 ## Frontend Tests
 
-See [`frontend/TESTING.md`](../frontend/TESTING.md) for comprehensive manual testing guide.
+See [`frontend/TESTING.md`](frontend/TESTING.md) for the manual browser testing guide.
 
 Quick verification:
 1. Start backend: `cd backend && uvicorn main:app --reload`
 2. Start frontend: `cd frontend && npm run dev`
 3. Open `http://localhost:3000`
-4. Verify app loads and displays 3D scene
+4. Verify the scene, selectors, charts, braking panel, comparison mode, and Track Focus mode
 
 ## Continuous Integration (Future)
 
@@ -97,9 +113,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '20'
       - name: Install dependencies
         run: |
           cd frontend

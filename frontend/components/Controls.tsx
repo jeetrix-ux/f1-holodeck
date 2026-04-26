@@ -1,49 +1,45 @@
 import { useRaceStore } from '@/stores/race-data';
-import { RefObject, useEffect, useState } from 'react';
+import { type MutableRefObject, useEffect, useState } from 'react';
 
 interface ControlsProps {
-    progressRef: RefObject<number>; // 0 to 1
+    progressRef: MutableRefObject<number>;
 }
 
 export default function Controls({ progressRef }: ControlsProps) {
     const { isPlaying, togglePlay, playbackSpeed, setPlaybackSpeed } = useRaceStore();
     const [sliderValue, setSliderValue] = useState(0);
 
-    // Sync slider with progressRef (optional: update every frame or just periodically?)
-    // Real-time update of React state for a slider at 60fps is bad.
-    // Better: Update only when NOT dragging.
-    // For now, let's just update it every 100ms so user sees progress.
     useEffect(() => {
         const interval = setInterval(() => {
-            if (progressRef.current !== null && isPlaying) {
-                setSliderValue(progressRef.current * 100);
-            }
+            setSliderValue(progressRef.current * 100);
         }, 100);
         return () => clearInterval(interval);
-    }, [progressRef, isPlaying]);
+    }, [progressRef]);
 
     const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const val = parseFloat(e.target.value);
-        setSliderValue(val);
-        if (progressRef.current !== null) {
-            // @ts-ignore - assigning to readonly prop usually but for refs it's fine if mutable
-            progressRef.current = val / 100;
-        }
+        const value = parseFloat(e.target.value);
+        setSliderValue(value);
+        progressRef.current = value / 100;
     };
 
     return (
-        <div className="absolute bottom-4 right-4 z-50 flex flex-col items-end gap-2 w-80">
-            {/* Playback Bar */}
-            <div className="w-full bg-black/80 backdrop-blur-md p-4 rounded-xl border border-white/10">
-                <div className="flex items-center gap-4 mb-2">
+        <div className="absolute bottom-4 right-4 z-50 flex w-[min(23rem,calc(100vw-2rem))] flex-col items-end gap-2">
+            <div className="w-full border border-white/10 bg-[#05070a]/88 p-4 text-white shadow-[0_18px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+                <div className="mb-3 flex items-center gap-4">
                     <button
                         onClick={togglePlay}
-                        className="w-10 h-10 flex items-center justify-center rounded-full bg-cyan-500 hover:bg-cyan-400 text-black font-bold transition-colors"
+                        aria-label={isPlaying ? 'Pause playback' : 'Resume playback'}
+                        title={isPlaying ? 'Pause playback' : 'Resume playback'}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center border border-cyan-200/30 bg-cyan-300 font-mono text-lg font-semibold text-black transition-colors hover:bg-white"
                     >
-                        {isPlaying ? '||' : '▶'}
+                        {isPlaying ? 'II' : '>'}
                     </button>
 
                     <div className="flex-1">
+                        <div className="mb-2 flex justify-between font-mono text-[0.62rem] uppercase tracking-[0.18em] text-white/45">
+                            <span>Lap Progress</span>
+                            <span>{sliderValue.toFixed(1)}%</span>
+                        </div>
                         <input
                             type="range"
                             min="0"
@@ -51,19 +47,20 @@ export default function Controls({ progressRef }: ControlsProps) {
                             step="0.1"
                             value={sliderValue}
                             onChange={handleSeek}
-                            className="w-full h-1 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-cyan-500"
+                            aria-label="Telemetry playback progress"
+                            className="h-1.5 w-full cursor-pointer appearance-none bg-white/15 accent-cyan-300"
                         />
                     </div>
                 </div>
 
-                <div className="flex justify-between text-xs text-white/50 font-mono">
-                    <span>PLAYBACK SPEED</span>
-                    <div className="flex gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-3 font-mono text-xs text-white/50">
+                    <span className="uppercase tracking-[0.18em]">Playback Speed</span>
+                    <div className="grid grid-cols-4 gap-1">
                         {[1, 5, 10, 20].map(speed => (
                             <button
                                 key={speed}
                                 onClick={() => setPlaybackSpeed(speed)}
-                                className={`px-2 py-1 rounded ${playbackSpeed === speed ? 'bg-white/20 text-white' : 'hover:bg-white/10'}`}
+                                className={`px-2.5 py-1.5 transition ${playbackSpeed === speed ? 'bg-red-500 text-white' : 'border border-white/10 text-white/60 hover:bg-white/10 hover:text-white'}`}
                             >
                                 {speed}x
                             </button>

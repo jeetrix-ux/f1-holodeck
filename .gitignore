@@ -8,6 +8,7 @@ backend/.pytest_cache/
 backend/htmlcov/
 backend/.coverage
 backend/services/__pycache__/
+backend/*-dev.*.log
 
 # Frontend
 frontend/.next/
@@ -16,6 +17,7 @@ frontend/.env.local
 frontend/.env.production.local
 frontend/.env.development.local
 frontend/out/
+frontend/*-dev.*.log
 
 # OS
 .DS_Store
@@ -33,3 +35,8 @@ Thumbs.db
 *$py.class
 __pycache__/
 .Python
+
+# Local QA and sandbox artifacts
+.tmp-*/
+pytest-cache-files-*/
+docs/demo-assets/qa-*.png

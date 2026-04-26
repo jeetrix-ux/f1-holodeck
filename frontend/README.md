@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# F1 Telemetry Holodeck Frontend
 
-## Getting Started
+Next.js 16 frontend for the F1 Telemetry Holodeck. It renders OpenF1 telemetry in a 3D scene, with session/driver/lap selection, playback controls, telemetry charts, braking analysis, comparison mode, and Track Focus mode.
 
-First, run the development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 20+ recommended
+- npm
+- Running backend API
+
+## Environment
+
+`NEXT_PUBLIC_API_BASE_URL` controls which backend the browser calls.
+
+Local example:
+
+```powershell
+$env:NEXT_PUBLIC_API_BASE_URL="http://127.0.0.1:8000"
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+If unset, the app falls back to `http://localhost:8000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Development
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm install
+npm run dev
+```
 
-## Learn More
+Open `http://127.0.0.1:3000`.
 
-To learn more about Next.js, take a look at the following resources:
+## Production Build
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm run lint
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+In restricted shells, `next build` may fail with `spawn EPERM` while spawning worker processes. Run the same command in a normal shell if that happens.
 
-## Deploy on Vercel
+## Key Files
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/page.tsx`: Page shell and product layout.
+- `components/Scene.tsx`: Canvas, 3D scene, loading/error overlays, HUD and panel composition.
+- `components/SelectionPanel.tsx`: Season, session, driver, and lap selectors.
+- `components/TelemetryCharts.tsx`: Playback-synced telemetry traces.
+- `components/BrakingAnalysisPanel.tsx`: Braking zone details and selection.
+- `components/ComparisonPanel.tsx`: Comparison controls, charts, and metrics.
+- `stores/race-data.ts`: Zustand state, API calls, retry behavior, and comparison state.
+- `lib/`: Shared frontend helpers.

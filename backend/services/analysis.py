@@ -3,6 +3,7 @@ import pandas as pd
 import logging
 from sklearn.cluster import KMeans
 from sklearn.preprocessing import PolynomialFeatures
+from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LinearRegression
 from typing import List, Dict, Any
 
@@ -37,11 +38,18 @@ def analyze_braking_zones(telemetry_data: List[Dict[str, Any]]) -> List[Dict[str
             return []
 
         # Features: Brake Pressure, Speed, RPM
-        X = braking_df[['brake', 'speed', 'rpm']]
+        X = braking_df[['brake', 'speed', 'rpm']].apply(pd.to_numeric, errors='coerce').dropna()
+        if X.empty:
+            logger.info("Braking rows were present but not numerically usable")
+            return []
+
+        braking_df = braking_df.loc[X.index].copy()
+        scaled_features = StandardScaler().fit_transform(X)
         
-        # Cluster into 3 groups: Hard Braking, Light Braking, Coasting
-        kmeans = KMeans(n_clusters=3, random_state=42, n_init=10)
-        braking_df['cluster'] = kmeans.fit_predict(X)
+        # Use a smaller cluster count when the sample is tiny to avoid KMeans failures.
+        cluster_count = min(3, len(braking_df))
+        kmeans = KMeans(n_clusters=cluster_count, random_state=42, n_init=10)
+        braking_df['cluster'] = kmeans.fit_predict(scaled_features)
         
         # Find which cluster has the highest average brake pressure
         cluster_means = braking_df.groupby('cluster')['brake'].mean()
@@ -59,6 +67,9 @@ def analyze_braking_zones(telemetry_data: List[Dict[str, Any]]) -> List[Dict[str
 
 def calculate_ideal_line(telemetry_data: List[Dict[str, Any]], degree: int = 3) -> List[Dict[str, Any]]:
     """
+    Future enhancement only: this helper is not currently used by the API because
+    a simple polynomial fit is not reliable enough for full closed-circuit racing lines.
+
     Calculate the 'ideal' racing line using polynomial regression on the telemetry points.
     
     Args:
